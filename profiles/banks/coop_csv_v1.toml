@@ -1,0 +1,17 @@
+[profile]
+id = "coop_csv_v1"
+source_type = "BANK_CSV"
+bank_name = "Gramin Co-operative Bank"
+bank_tier = "COOP_RRB"
+ifsc_prefix = "GRBK"
+header_markers = ["Posting Date", "Particulars", "Instrument ID", "Dr/Cr", "Amount", "Running Balance"]
+date_formats = ["%d/%m/%Y", "%d-%m-%Y"]
+date_precision = "DATE_ONLY"
+
+[columns]
+date = "Posting Date"
+narration = "Particulars"
+ref_col = "Instrument ID"
+drcr_flag = "Dr/Cr"
+amount = "Amount"
+balance = "Running Balance"

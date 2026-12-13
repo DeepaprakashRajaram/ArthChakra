@@ -1,0 +1,8 @@
+[profile]
+id = "ncrp_1930_json_v1"
+source_type = "UPI_DISPUTE_JSON"
+bank_name = "I4C NCRP 1930"
+bank_tier = "UNKNOWN"
+header_markers = ["complaints", "disputed_transactions"]
+date_formats = ["%Y-%m-%dT%H:%M:%S%z"]
+date_precision = "SECOND"

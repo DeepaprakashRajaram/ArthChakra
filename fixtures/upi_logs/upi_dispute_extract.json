@@ -1,0 +1,101 @@
+{
+  "source_system": "NCRP / I4C Citizen Financial Cyber Fraud Reporting (1930) Extract",
+  "exported_at": "2026-10-25T16:30:00+05:30",
+  "complaints": [
+    {
+      "complaint_id": "NCRP-2026-KA-089412",
+      "scenario_ref": "scenario_a",
+      "typology": "Part-Time Job / Task Scam",
+      "reported_at": "2026-10-22T15:10:00+05:30",
+      "victim_bank_code": "SBIN",
+      "victim_ifsc": "SBIN0004412",
+      "victim_account_masked": "XXXXXXXX0481",
+      "victim_vpa": "rohan.verma92@oksbi",
+      "total_disputed_inr": 350000.0,
+      "disputed_transactions": [
+        {
+          "rrn_utr": "629510151201",
+          "timestamp": "2026-10-22T10:15:12+05:30",
+          "amount_inr": 100000.0,
+          "payee_bank_code": "HDFC",
+          "payee_ifsc": "HDFC0001842",
+          "payee_vpa": "arvind.tasks88@okhdfcbank"
+        },
+        {
+          "rrn_utr": "629510170502",
+          "timestamp": "2026-10-22T10:17:05+05:30",
+          "amount_inr": 50000.0,
+          "payee_bank_code": "HDFC",
+          "payee_ifsc": "HDFC0001842",
+          "payee_vpa": "arvind.tasks88@okhdfcbank"
+        },
+        {
+          "rrn_utr": "629510210411",
+          "timestamp": "2026-10-22T10:21:04+05:30",
+          "amount_inr": 100000.0,
+          "payee_bank_code": "RZPY",
+          "payee_ifsc": "RATN0000100",
+          "payee_vpa": "nexora.tasks@razorpay"
+        },
+        {
+          "rrn_utr": "629510234519",
+          "timestamp": "2026-10-22T10:23:45+05:30",
+          "amount_inr": 100000.0,
+          "payee_bank_code": "RZPY",
+          "payee_ifsc": "RATN0000100",
+          "payee_vpa": "nexora.tasks@razorpay"
+        }
+      ],
+      "initial_layer1_trail": [
+        {
+          "bank_code": "HDFC",
+          "ifsc": "HDFC0001842",
+          "account_masked": "XXXXXXXX9201",
+          "hold_status": "PENDING_94_BNSS_NOTICE",
+          "lien_amount_inr": 66616.4
+        },
+        {
+          "bank_code": "RZPY",
+          "merchant_id": "NEXORA_DIGITAL_TASKS",
+          "settlement_utr": "HDFCR520261022004812",
+          "settled_to_ifsc": "HDFC0001842",
+          "settled_inr": 197640.0
+        }
+      ]
+    },
+    {
+      "complaint_id": "NCRP-2026-MH-112045",
+      "scenario_ref": "scenario_b",
+      "typology": "Illegal Instant Loan App Extortion / UPI Fraud Cluster",
+      "reported_at": "2026-10-24T17:45:00+05:30",
+      "victim_bank_code": "ICIC",
+      "victim_ifsc": "ICIC0000911",
+      "victim_account_masked": "XXXXXXXX4102",
+      "victim_vpa": "anita.kulkarni@ybl",
+      "total_disputed_inr": 18500.0,
+      "cluster_linked_complaints": [
+        "NCRP-2026-TN-112098",
+        "NCRP-2026-UP-112114"
+      ],
+      "disputed_transactions": [
+        {
+          "rrn_utr": "629714051801",
+          "timestamp": "2026-10-24T14:05:18+05:30",
+          "amount_inr": 18500.0,
+          "payee_bank_code": "GRBK",
+          "payee_ifsc": "GRBK0000108",
+          "payee_vpa": "mahendra.rawat77@graminbank"
+        }
+      ],
+      "initial_layer1_trail": [
+        {
+          "bank_code": "GRBK",
+          "ifsc": "GRBK0000108",
+          "account_masked": "XXXXXXXX8912",
+          "hold_status": "PENDING_94_BNSS_NOTICE",
+          "lien_amount_inr": 13050.0
+        }
+      ]
+    }
+  ]
+}

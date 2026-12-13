@@ -1,0 +1,9 @@
+[profile]
+id = "axis_vector_pdf_v1"
+source_type = "BANK_PDF_VECTOR"
+bank_name = "Axis Bank"
+bank_tier = "PRIVATE"
+ifsc_prefix = "UTIB"
+header_markers = ["Tran Date", "Particulars", "Chq No / Ref No", "Debit (INR)", "Credit (INR)", "Balance (INR)"]
+date_formats = ["%d-%m-%Y", "%d/%m/%Y"]
+date_precision = "DATE_ONLY"

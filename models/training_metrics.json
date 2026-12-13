@@ -1,0 +1,17 @@
+{
+  "dataset": "IBM AML (2.2M) + PaySim (3.0M) + Indian Cybercrime & Hard-Neg (component-disjoint)",
+  "train_accounts": 49871,
+  "val_accounts": 21001,
+  "test_accounts": 16862,
+  "test_positives": 3269,
+  "test_hard_negatives": 492,
+  "test_pr_auc": 0.9884,
+  "test_roc_auc": 0.9971,
+  "test_brier": 0.0162,
+  "recall_at_1pct_hard_neg_fpr": 0.9966,
+  "hard_neg_fpr_at_085": 0.0,
+  "lgbm_test_pr_auc": 0.9844,
+  "edge_gatv2_test_pr_auc": 0.9895,
+  "eif_test_pr_auc": 0.5166,
+  "conformal_q90": 0.1727
+}

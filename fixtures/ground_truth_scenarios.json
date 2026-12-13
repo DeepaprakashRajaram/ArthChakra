@@ -1,0 +1,553 @@
+{
+  "schema_version": "1.0",
+  "generated_for": "PS-06 Integrated Financial Investigation & Anti-Money Mule Platform",
+  "scenarios": {
+    "scenario_a": {
+      "name": "Part-Time Job / Task Scam + Chronological Multi-Hop Layering & Cycle",
+      "complaint_id": "NCRP-2026-KA-089412",
+      "victim_node": "VICTIM_SBI",
+      "aggregator_node": "AGGREGATOR_MULE",
+      "expected_net_chronological_max_flow_inr": 320000.0,
+      "nodes": {
+        "VICTIM_SBI": {
+          "account": "384910220481",
+          "ifsc": "SBIN0004412",
+          "holder": "Rohan Verma",
+          "opened_date": "2021-06-14",
+          "role": "victim"
+        },
+        "PG_RAZORPAY": {
+          "account": "RZPY_NODAL_NEXORA",
+          "ifsc": "RATN0000100",
+          "holder": "Nexora Digital Tasks OPC Pvt Ltd",
+          "role": "payment_gateway"
+        },
+        "MULE_L1_HDFC": {
+          "account": "50200088419201",
+          "ifsc": "HDFC0001842",
+          "holder": "Arvind Kumar Sharma",
+          "opened_date": "2026-10-10",
+          "account_age_days_at_txn": 12,
+          "role": "mule_layer_1",
+          "drawdown_ratio": 0.978,
+          "drawdown_window_minutes": 12
+        },
+        "MULE_L2_ICICI": {
+          "account": "041901508823",
+          "ifsc": "ICIC0000419",
+          "holder": "Pooja Devi Patel",
+          "opened_date": "2026-10-05",
+          "account_age_days_at_txn": 17,
+          "role": "mule_layer_2",
+          "drawdown_ratio": 0.9714
+        },
+        "MULE_L2_AXIS": {
+          "account": "924010058821904",
+          "ifsc": "UTIB0001428",
+          "holder": "Deepak Raj Nair",
+          "opened_date": "2026-10-02",
+          "account_age_days_at_txn": 20,
+          "role": "mule_layer_2",
+          "drawdown_ratio": 0.9758
+        },
+        "PG_CASHFREE": {
+          "account": "CF_MERCH_NEXORA_PAYOUT",
+          "ifsc": "CASHFREE_NODAL",
+          "holder": "Cashfree Payouts Nodal",
+          "role": "payout_gateway"
+        },
+        "MULE_L3_COOP_CSV": {
+          "account": "7004120088912",
+          "ifsc": "GRBK0000108",
+          "holder": "Mahendra Singh Rawat",
+          "opened_date": "2026-10-14",
+          "account_age_days_at_txn": 8,
+          "role": "mule_layer_3",
+          "drawdown_ratio": 0.9688
+        },
+        "MULE_L3_COOP_SCAN": {
+          "account": "4402190033418",
+          "ifsc": "SHBK0000214",
+          "holder": "Sunita Devi Yadav",
+          "opened_date": "2026-10-08",
+          "account_age_days_at_txn": 14,
+          "role": "mule_layer_3",
+          "drawdown_ratio": 0.9766
+        },
+        "AGGREGATOR_MULE": {
+          "account": "991200448102",
+          "ifsc": "KKBK0000912",
+          "holder": "Vikramjit Singh Gill",
+          "role": "kingpin_aggregator"
+        }
+      },
+      "edges": [
+        {
+          "edge_id": "A_DECOY_1",
+          "source": "MULE_L2_ICICI",
+          "target": "MULE_L1_HDFC",
+          "amount_inr": 45000.0,
+          "timestamp": "2026-10-18T14:20:00+05:30",
+          "channel": "NEFT",
+          "utr_rrn": "ICICN26291008412",
+          "is_decoy": true,
+          "evidence_files": [
+            "bank_statements/csv/icici_mule_layer2.csv",
+            "bank_statements/csv/hdfc_mule_layer1.csv"
+          ]
+        },
+        {
+          "edge_id": "A_DECOY_2",
+          "source": "MULE_L3_COOP_CSV",
+          "target": "MULE_L2_AXIS",
+          "amount_inr": 25000.0,
+          "timestamp": "2026-10-19T11:05:00+05:30",
+          "channel": "IMPS",
+          "utr_rrn": "IMPS629211050091",
+          "is_decoy": true,
+          "evidence_files": [
+            "bank_statements/csv/gramin_coop_mule_layer3.csv",
+            "bank_statements/pdf/axis_mule_layer2_vector.pdf"
+          ]
+        },
+        {
+          "edge_id": "A_E01",
+          "source": "VICTIM_SBI",
+          "target": "MULE_L1_HDFC",
+          "amount_inr": 100000.0,
+          "timestamp": "2026-10-22T10:15:12+05:30",
+          "channel": "UPI",
+          "utr_rrn": "629510151201",
+          "is_decoy": false,
+          "evidence_files": [
+            "bank_statements/csv/sbi_victim_account.csv",
+            "bank_statements/csv/hdfc_mule_layer1.csv",
+            "upi_logs/npci_psp_upi_logs.csv"
+          ]
+        },
+        {
+          "edge_id": "A_E02",
+          "source": "VICTIM_SBI",
+          "target": "MULE_L1_HDFC",
+          "amount_inr": 50000.0,
+          "timestamp": "2026-10-22T10:17:05+05:30",
+          "channel": "UPI",
+          "utr_rrn": "629510170502",
+          "is_decoy": false,
+          "evidence_files": [
+            "bank_statements/csv/sbi_victim_account.csv",
+            "bank_statements/csv/hdfc_mule_layer1.csv",
+            "upi_logs/npci_psp_upi_logs.csv"
+          ]
+        },
+        {
+          "edge_id": "A_E03",
+          "source": "VICTIM_SBI",
+          "target": "PG_RAZORPAY",
+          "amount_inr": 100000.0,
+          "timestamp": "2026-10-22T10:21:04+05:30",
+          "channel": "UPI",
+          "utr_rrn": "629510210411",
+          "is_decoy": false,
+          "evidence_files": [
+            "bank_statements/csv/sbi_victim_account.csv",
+            "payment_gateway/razorpay_style_settlements.csv",
+            "upi_logs/npci_psp_upi_logs.csv"
+          ]
+        },
+        {
+          "edge_id": "A_E04",
+          "source": "VICTIM_SBI",
+          "target": "PG_RAZORPAY",
+          "amount_inr": 100000.0,
+          "timestamp": "2026-10-22T10:23:45+05:30",
+          "channel": "UPI",
+          "utr_rrn": "629510234519",
+          "is_decoy": false,
+          "evidence_files": [
+            "bank_statements/csv/sbi_victim_account.csv",
+            "payment_gateway/razorpay_style_settlements.csv",
+            "upi_logs/npci_psp_upi_logs.csv"
+          ]
+        },
+        {
+          "edge_id": "A_E05",
+          "source": "PG_RAZORPAY",
+          "target": "MULE_L1_HDFC",
+          "amount_inr": 197640.0,
+          "timestamp": "2026-10-22T10:30:00+05:30",
+          "channel": "NEFT",
+          "utr_rrn": "HDFCR520261022004812",
+          "is_decoy": false,
+          "evidence_files": [
+            "payment_gateway/razorpay_style_settlements.csv",
+            "bank_statements/csv/hdfc_mule_layer1.csv"
+          ]
+        },
+        {
+          "edge_id": "A_E06",
+          "source": "MULE_L1_HDFC",
+          "target": "MULE_L2_ICICI",
+          "amount_inr": 95000.0,
+          "timestamp": "2026-10-22T10:21:10+05:30",
+          "channel": "IMPS",
+          "utr_rrn": "HDFC629510211001",
+          "is_decoy": false,
+          "evidence_files": [
+            "bank_statements/csv/hdfc_mule_layer1.csv",
+            "bank_statements/csv/icici_mule_layer2.csv"
+          ]
+        },
+        {
+          "edge_id": "A_E07",
+          "source": "MULE_L1_HDFC",
+          "target": "MULE_L2_AXIS",
+          "amount_inr": 52000.0,
+          "timestamp": "2026-10-22T10:24:30+05:30",
+          "channel": "UPI",
+          "utr_rrn": "629510243088",
+          "is_decoy": false,
+          "evidence_files": [
+            "bank_statements/csv/hdfc_mule_layer1.csv",
+            "bank_statements/pdf/axis_mule_layer2_vector.pdf",
+            "upi_logs/npci_psp_upi_logs.csv"
+          ]
+        },
+        {
+          "edge_id": "A_E08",
+          "source": "MULE_L1_HDFC",
+          "target": "MULE_L2_ICICI",
+          "amount_inr": 80000.0,
+          "timestamp": "2026-10-22T10:34:15+05:30",
+          "channel": "NEFT",
+          "utr_rrn": "HDFCN26295003415",
+          "is_decoy": false,
+          "evidence_files": [
+            "bank_statements/csv/hdfc_mule_layer1.csv",
+            "bank_statements/csv/icici_mule_layer2.csv"
+          ]
+        },
+        {
+          "edge_id": "A_E09",
+          "source": "MULE_L1_HDFC",
+          "target": "MULE_L2_AXIS",
+          "amount_inr": 113000.0,
+          "timestamp": "2026-10-22T10:37:50+05:30",
+          "channel": "IMPS",
+          "utr_rrn": "HDFC629510375002",
+          "is_decoy": false,
+          "evidence_files": [
+            "bank_statements/csv/hdfc_mule_layer1.csv",
+            "bank_statements/pdf/axis_mule_layer2_vector.pdf"
+          ]
+        },
+        {
+          "edge_id": "A_E10",
+          "source": "MULE_L2_ICICI",
+          "target": "PG_CASHFREE",
+          "amount_inr": 120000.0,
+          "timestamp": "2026-10-22T10:42:00+05:30",
+          "channel": "IMPS",
+          "utr_rrn": "ICIC629510420001",
+          "is_decoy": false,
+          "evidence_files": [
+            "bank_statements/csv/icici_mule_layer2.csv",
+            "payment_gateway/cashfree_style_payouts.json"
+          ]
+        },
+        {
+          "edge_id": "A_E11",
+          "source": "PG_CASHFREE",
+          "target": "MULE_L3_COOP_CSV",
+          "amount_inr": 70000.0,
+          "timestamp": "2026-10-22T10:44:10+05:30",
+          "channel": "IMPS",
+          "utr_rrn": "CFP629510441001",
+          "is_decoy": false,
+          "evidence_files": [
+            "payment_gateway/cashfree_style_payouts.json",
+            "bank_statements/csv/gramin_coop_mule_layer3.csv"
+          ]
+        },
+        {
+          "edge_id": "A_E12",
+          "source": "PG_CASHFREE",
+          "target": "MULE_L3_COOP_SCAN",
+          "amount_inr": 50000.0,
+          "timestamp": "2026-10-22T10:45:25+05:30",
+          "channel": "IMPS",
+          "utr_rrn": "CFP629510452502",
+          "is_decoy": false,
+          "evidence_files": [
+            "payment_gateway/cashfree_style_payouts.json",
+            "bank_statements/pdf/coop_mule_layer3_scanned.pdf"
+          ]
+        },
+        {
+          "edge_id": "A_E13",
+          "source": "MULE_L2_AXIS",
+          "target": "MULE_L3_COOP_CSV",
+          "amount_inr": 90000.0,
+          "timestamp": "2026-10-22T10:46:15+05:30",
+          "channel": "NEFT",
+          "utr_rrn": "UTIBN26295046151",
+          "is_decoy": false,
+          "evidence_files": [
+            "bank_statements/pdf/axis_mule_layer2_vector.pdf",
+            "bank_statements/csv/gramin_coop_mule_layer3.csv"
+          ]
+        },
+        {
+          "edge_id": "A_E14",
+          "source": "MULE_L2_ICICI",
+          "target": "MULE_L3_COOP_SCAN",
+          "amount_inr": 50000.0,
+          "timestamp": "2026-10-22T10:48:00+05:30",
+          "channel": "UPI",
+          "utr_rrn": "629510480077",
+          "is_decoy": false,
+          "evidence_files": [
+            "bank_statements/csv/icici_mule_layer2.csv",
+            "bank_statements/pdf/coop_mule_layer3_scanned.pdf",
+            "upi_logs/npci_psp_upi_logs.csv"
+          ]
+        },
+        {
+          "edge_id": "A_E15",
+          "source": "MULE_L2_AXIS",
+          "target": "MULE_L3_COOP_SCAN",
+          "amount_inr": 71000.0,
+          "timestamp": "2026-10-22T10:49:30+05:30",
+          "channel": "IMPS",
+          "utr_rrn": "UTIB629510493009",
+          "is_decoy": false,
+          "evidence_files": [
+            "bank_statements/pdf/axis_mule_layer2_vector.pdf",
+            "bank_statements/pdf/coop_mule_layer3_scanned.pdf"
+          ]
+        },
+        {
+          "edge_id": "A_E16",
+          "source": "MULE_L3_COOP_CSV",
+          "target": "MULE_L1_HDFC",
+          "amount_inr": 65000.0,
+          "timestamp": "2026-10-22T11:02:10+05:30",
+          "channel": "IMPS",
+          "utr_rrn": "GRBK629511021004",
+          "is_decoy": false,
+          "evidence_files": [
+            "bank_statements/csv/gramin_coop_mule_layer3.csv",
+            "bank_statements/csv/hdfc_mule_layer1.csv"
+          ]
+        },
+        {
+          "edge_id": "A_E17",
+          "source": "MULE_L3_COOP_SCAN",
+          "target": "MULE_L1_HDFC",
+          "amount_inr": 55000.0,
+          "timestamp": "2026-10-22T11:04:00+05:30",
+          "channel": "UPI",
+          "utr_rrn": "629511040033",
+          "is_decoy": false,
+          "evidence_files": [
+            "bank_statements/pdf/coop_mule_layer3_scanned.pdf",
+            "bank_statements/csv/hdfc_mule_layer1.csv",
+            "upi_logs/npci_psp_upi_logs.csv"
+          ]
+        },
+        {
+          "edge_id": "A_E18",
+          "source": "MULE_L3_COOP_CSV",
+          "target": "AGGREGATOR_MULE",
+          "amount_inr": 90000.0,
+          "timestamp": "2026-10-22T11:05:40+05:30",
+          "channel": "NEFT",
+          "utr_rrn": "GRBKN26295110540",
+          "is_decoy": false,
+          "evidence_files": [
+            "bank_statements/csv/gramin_coop_mule_layer3.csv"
+          ]
+        },
+        {
+          "edge_id": "A_E19",
+          "source": "MULE_L3_COOP_SCAN",
+          "target": "AGGREGATOR_MULE",
+          "amount_inr": 112000.0,
+          "timestamp": "2026-10-22T11:08:20+05:30",
+          "channel": "IMPS",
+          "utr_rrn": "SHBK629511082008",
+          "is_decoy": false,
+          "evidence_files": [
+            "bank_statements/pdf/coop_mule_layer3_scanned.pdf"
+          ]
+        },
+        {
+          "edge_id": "A_E20",
+          "source": "MULE_L1_HDFC",
+          "target": "AGGREGATOR_MULE",
+          "amount_inr": 118000.0,
+          "timestamp": "2026-10-22T11:12:00+05:30",
+          "channel": "NEFT",
+          "utr_rrn": "HDFCN26295111200",
+          "is_decoy": false,
+          "evidence_files": [
+            "bank_statements/csv/hdfc_mule_layer1.csv"
+          ]
+        }
+      ],
+      "expected_chronological_cycles": [
+        {
+          "cycle_id": "CHRONO_CYCLE_1",
+          "edge_sequence": [
+            "A_E07",
+            "A_E13",
+            "A_E16"
+          ],
+          "node_sequence": [
+            "MULE_L1_HDFC",
+            "MULE_L2_AXIS",
+            "MULE_L3_COOP_CSV",
+            "MULE_L1_HDFC"
+          ],
+          "timestamps": [
+            "2026-10-22T10:24:30+05:30",
+            "2026-10-22T10:46:15+05:30",
+            "2026-10-22T11:02:10+05:30"
+          ],
+          "bottleneck_inr": 52000.0
+        },
+        {
+          "cycle_id": "CHRONO_CYCLE_2",
+          "edge_sequence": [
+            "A_E06",
+            "A_E10",
+            "A_E12",
+            "A_E17"
+          ],
+          "node_sequence": [
+            "MULE_L1_HDFC",
+            "MULE_L2_ICICI",
+            "PG_CASHFREE",
+            "MULE_L3_COOP_SCAN",
+            "MULE_L1_HDFC"
+          ],
+          "timestamps": [
+            "2026-10-22T10:21:10+05:30",
+            "2026-10-22T10:42:00+05:30",
+            "2026-10-22T10:45:25+05:30",
+            "2026-10-22T11:04:00+05:30"
+          ],
+          "bottleneck_inr": 50000.0
+        }
+      ],
+      "expected_rejected_non_chronological_decoys": [
+        {
+          "decoy_id": "DECOY_CYCLE_1",
+          "edge_sequence": [
+            "A_E06",
+            "A_DECOY_1"
+          ],
+          "node_sequence": [
+            "MULE_L1_HDFC",
+            "MULE_L2_ICICI",
+            "MULE_L1_HDFC"
+          ],
+          "reason": "t_out (2026-10-18T14:20:00+05:30) < t_in (2026-10-22T10:21:10+05:30); prior transfer cannot launder subsequent fraud proceeds."
+        },
+        {
+          "decoy_id": "DECOY_CYCLE_2",
+          "edge_sequence": [
+            "A_E13",
+            "A_DECOY_2"
+          ],
+          "node_sequence": [
+            "MULE_L2_AXIS",
+            "MULE_L3_COOP_CSV",
+            "MULE_L2_AXIS"
+          ],
+          "reason": "t_out (2026-10-19T11:05:00+05:30) < t_in (2026-10-22T10:46:15+05:30); out-of-order false cycle."
+        }
+      ]
+    },
+    "scenario_b": {
+      "name": "Illegal Instant Loan App Extortion / UPI Fraud Cluster",
+      "complaint_id": "NCRP-2026-MH-112045",
+      "target_mule_node": "MULE_L3_COOP_CSV",
+      "mule_account": "7004120088912",
+      "mule_ifsc": "GRBK0000108",
+      "account_opened_date": "2026-10-14",
+      "account_age_days_at_cluster": 10,
+      "burst_inflow_count": 5,
+      "burst_window_seconds": 1275,
+      "total_inflow_inr": 110000.0,
+      "total_drawdown_inr": 106500.0,
+      "drawdown_ratio": 0.9682,
+      "drawdown_window_seconds_after_last_inflow": 287,
+      "edges": [
+        {
+          "edge_id": "B_E01",
+          "source": "VICTIM_B1_ANITA",
+          "target": "MULE_L3_COOP_CSV",
+          "amount_inr": 18500.0,
+          "timestamp": "2026-10-24T14:05:18+05:30",
+          "channel": "UPI",
+          "utr_rrn": "629714051801"
+        },
+        {
+          "edge_id": "B_E02",
+          "source": "VICTIM_B2_KARTHIK",
+          "target": "MULE_L3_COOP_CSV",
+          "amount_inr": 24000.0,
+          "timestamp": "2026-10-24T14:09:42+05:30",
+          "channel": "UPI",
+          "utr_rrn": "629714094202"
+        },
+        {
+          "edge_id": "B_E03",
+          "source": "VICTIM_B3_FARHAN",
+          "target": "MULE_L3_COOP_CSV",
+          "amount_inr": 15000.0,
+          "timestamp": "2026-10-24T14:14:05+05:30",
+          "channel": "UPI",
+          "utr_rrn": "629714140503"
+        },
+        {
+          "edge_id": "B_E04",
+          "source": "VICTIM_B4_MEERA",
+          "target": "MULE_L3_COOP_CSV",
+          "amount_inr": 31500.0,
+          "timestamp": "2026-10-24T14:19:50+05:30",
+          "channel": "UPI",
+          "utr_rrn": "629714195004"
+        },
+        {
+          "edge_id": "B_E05",
+          "source": "VICTIM_B5_SURESH",
+          "target": "MULE_L3_COOP_CSV",
+          "amount_inr": 21000.0,
+          "timestamp": "2026-10-24T14:26:33+05:30",
+          "channel": "UPI",
+          "utr_rrn": "629714263305"
+        },
+        {
+          "edge_id": "B_E06",
+          "source": "MULE_L3_COOP_CSV",
+          "target": "MULE_B_EXIT1_HDFC",
+          "amount_inr": 48000.0,
+          "timestamp": "2026-10-24T14:28:10+05:30",
+          "channel": "UPI",
+          "utr_rrn": "629714281011"
+        },
+        {
+          "edge_id": "B_E07",
+          "source": "MULE_L3_COOP_CSV",
+          "target": "MULE_B_EXIT2_KOTAK",
+          "amount_inr": 58500.0,
+          "timestamp": "2026-10-24T14:31:20+05:30",
+          "channel": "IMPS",
+          "utr_rrn": "GRBK629714312012"
+        }
+      ]
+    }
+  }
+}

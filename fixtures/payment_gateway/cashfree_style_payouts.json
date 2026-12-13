@@ -1,0 +1,37 @@
+{
+  "gateway": "Cashfree Payouts (Synthetic Export)",
+  "merchant_account": "CF_MERCH_NEXORA_PAYOUT",
+  "funding_source": {
+    "funding_utr": "ICIC629510420001",
+    "source_account": "041901508823",
+    "source_ifsc": "ICIC0000419",
+    "funded_amount_inr": 120000.0,
+    "funded_at": "2026-10-22T10:42:00+05:30"
+  },
+  "payouts": [
+    {
+      "transfer_id": "CF_TXN_88401",
+      "utr": "CFP629510441001",
+      "bene_account": "7004120088912",
+      "bene_ifsc": "GRBK0000108",
+      "bene_name": "MAHENDRA SINGH RAWAT",
+      "amount_inr": 70000.0,
+      "transfer_mode": "IMPS",
+      "status": "SUCCESS",
+      "added_on": "2026-10-22T10:44:02+05:30",
+      "processed_on": "2026-10-22T10:44:10+05:30"
+    },
+    {
+      "transfer_id": "CF_TXN_88402",
+      "utr": "CFP629510452502",
+      "bene_account": "4402190033418",
+      "bene_ifsc": "SHBK0000214",
+      "bene_name": "SUNITA DEVI YADAV",
+      "amount_inr": 50000.0,
+      "transfer_mode": "IMPS",
+      "status": "SUCCESS",
+      "added_on": "2026-10-22T10:45:14+05:30",
+      "processed_on": "2026-10-22T10:45:25+05:30"
+    }
+  ]
+}

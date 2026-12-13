@@ -1,0 +1,9 @@
+[profile]
+id = "razorpay_settlement_csv_v1"
+source_type = "PG_RAZORPAY_CSV"
+bank_name = "Razorpay Nodal"
+bank_tier = "PG_NODAL"
+ifsc_prefix = "RATN"
+header_markers = ["entity_id", "order_id", "type", "amount_paise", "fee_paise", "tax_paise", "settlement_utr"]
+date_formats = ["%Y-%m-%dT%H:%M:%S%z"]
+date_precision = "SECOND"

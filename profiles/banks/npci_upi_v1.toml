@@ -1,0 +1,8 @@
+[profile]
+id = "npci_upi_v1"
+source_type = "UPI_PSP_CSV"
+bank_name = "NPCI UPI Switch"
+bank_tier = "PAYMENT_BANK"
+header_markers = ["txn_timestamp", "rrn_utr", "payer_vpa", "payee_vpa", "amount_inr", "txn_status"]
+date_formats = ["%Y-%m-%dT%H:%M:%S%z"]
+date_precision = "SECOND"

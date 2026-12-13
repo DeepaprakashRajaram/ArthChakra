@@ -1,0 +1,8 @@
+[profile]
+id = "cashfree_payout_json_v1"
+source_type = "PG_CASHFREE_JSON"
+bank_name = "Cashfree Payouts Nodal"
+bank_tier = "PG_NODAL"
+header_markers = ["funding_source", "payouts"]
+date_formats = ["%Y-%m-%dT%H:%M:%S%z"]
+date_precision = "SECOND"

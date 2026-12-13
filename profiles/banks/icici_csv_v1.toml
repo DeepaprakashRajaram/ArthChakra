@@ -1,0 +1,17 @@
+[profile]
+id = "icici_csv_v1"
+source_type = "BANK_CSV"
+bank_name = "ICICI Bank"
+bank_tier = "PRIVATE"
+ifsc_prefix = "ICIC"
+header_markers = ["S No.", "Value Date", "Transaction Date", "Cheque Number", "Transaction Remarks", "Withdrawal Amount (INR )", "Deposit Amount (INR )", "Balance (INR )"]
+date_formats = ["%d-%m-%Y", "%d/%m/%Y"]
+date_precision = "DATE_ONLY"
+
+[columns]
+date = "Transaction Date"
+narration = "Transaction Remarks"
+ref_col = "Cheque Number"
+debit = "Withdrawal Amount (INR )"
+credit = "Deposit Amount (INR )"
+balance = "Balance (INR )"

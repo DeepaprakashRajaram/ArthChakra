@@ -1,0 +1,104 @@
+{
+  "suite": "ps06-synthetic-indian-financial-fixtures",
+  "version": "1.0.0",
+  "hash_algorithm": "SHA-256",
+  "file_count": 12,
+  "files": [
+    {
+      "path": "bank_statements/csv/sbi_victim_account.csv",
+      "format": "csv",
+      "parser_profile": "sbi_csv_v1",
+      "size_bytes": 1179,
+      "sha256": "23a8db832331ae00ed713dfd4df0c59debad9b8d30fed298d58ed0b799f80320",
+      "description": "SBI victim bank statement CSV (Scenario A)"
+    },
+    {
+      "path": "bank_statements/csv/hdfc_mule_layer1.csv",
+      "format": "csv",
+      "parser_profile": "hdfc_csv_v1",
+      "size_bytes": 1673,
+      "sha256": "41e608d39c5fad4da26e589f60b5f24ebecef03edf24b9556e06429b3517b4a4",
+      "description": "HDFC Layer-1 mule bank statement CSV (Scenario A)"
+    },
+    {
+      "path": "bank_statements/csv/icici_mule_layer2.csv",
+      "format": "csv",
+      "parser_profile": "icici_csv_v1",
+      "size_bytes": 798,
+      "sha256": "40b2daf5ae7214622987a1ac4ab0d105e313b18995fb178bcba117c1076c7698",
+      "description": "ICICI Layer-2 mule bank statement CSV (Scenario A)"
+    },
+    {
+      "path": "bank_statements/csv/gramin_coop_mule_layer3.csv",
+      "format": "csv",
+      "parser_profile": "coop_csv_v1",
+      "size_bytes": 1336,
+      "sha256": "c7edea7170a978f4f535eb052e194e1d3a42256c9c555aa212cdff623bde260c",
+      "description": "Tier-3 Gramin Co-op Layer-3 mule statement CSV (Scenarios A & B)"
+    },
+    {
+      "path": "bank_statements/pdf/axis_mule_layer2_vector.pdf",
+      "format": "pdf_vector",
+      "parser_profile": "axis_vector_pdf_v1",
+      "size_bytes": 14862,
+      "sha256": "d2b92ea0f31993212e6b3da024a4b6a4401aa0bbfc213a84b3599cfa04dcbc12",
+      "description": "Axis Bank Layer-2 mule readable vector PDF statement (Scenario A)"
+    },
+    {
+      "path": "bank_statements/pdf/coop_mule_layer3_scanned.pdf",
+      "format": "pdf_scanned_image",
+      "parser_profile": "coop_scanned_ocr_pdf_v1",
+      "size_bytes": 283837,
+      "sha256": "9a36c256113667a72d45038e160f3f411dec59d1a3d101f2bdac89b2a5b4321f",
+      "description": "Sahyadri Co-op Layer-3 mule rasterized image-only scanned PDF (Scenario A)"
+    },
+    {
+      "path": "upi_logs/npci_psp_upi_logs.csv",
+      "format": "csv",
+      "parser_profile": "npci_upi_v1",
+      "size_bytes": 3130,
+      "sha256": "9c4e11e9aebbe1a545c30d54d013dc71dbfcb986b560175d8bf80973235ce56c",
+      "description": "NPCI/PSP UPI switch logs with 12-digit RRNs (Scenarios A & B)"
+    },
+    {
+      "path": "upi_logs/upi_dispute_extract.json",
+      "format": "json",
+      "parser_profile": "ncrp_1930_json_v1",
+      "size_bytes": 3242,
+      "sha256": "99b2c89471b1d9365a946d405564dc987870646520ef46255182f31a83af9d80",
+      "description": "NCRP / 1930 dispute complaint and Layer-1 trail extract"
+    },
+    {
+      "path": "payment_gateway/razorpay_style_settlements.csv",
+      "format": "csv",
+      "parser_profile": "razorpay_settlement_csv_v1",
+      "size_bytes": 1049,
+      "sha256": "ae4c53461452e08b04748a1d7ac02f9350d9f273ddd1e16443949fee5b391769",
+      "description": "Razorpay-style payment and settlement ledger (Scenario A)"
+    },
+    {
+      "path": "payment_gateway/cashfree_style_payouts.json",
+      "format": "json",
+      "parser_profile": "cashfree_payout_json_v1",
+      "size_bytes": 1100,
+      "sha256": "92e521d974d2674504b85f76fd229d476d1aa0809014dc4336eece614860b3d9",
+      "description": "Cashfree-style automated payout disbursal JSON (Scenario A)"
+    },
+    {
+      "path": "ground_truth_scenarios.json",
+      "format": "json",
+      "parser_profile": "ground_truth_v1",
+      "size_bytes": 17903,
+      "sha256": "e580214dbd0b8134d4c2bc106eeca7d41ccbf6375239d877e05ae7fa502a850b",
+      "description": "Machine-readable ground truth graph, cycles, decoys, max-flow, and mule metrics"
+    },
+    {
+      "path": "README.md",
+      "format": "markdown",
+      "parser_profile": "documentation",
+      "size_bytes": 6349,
+      "sha256": "abe5bb964ad5cd34d2f3f2444ca355e3cc4b3a9c7bee3df20d38bc3d6f8920ce",
+      "description": "Fixture suite documentation and validation guide"
+    }
+  ]
+}

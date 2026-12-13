@@ -1,0 +1,9 @@
+[profile]
+id = "coop_scanned_ocr_pdf_v1"
+source_type = "BANK_PDF_SCANNED"
+bank_name = "Sahyadri Co-operative Bank"
+bank_tier = "COOP_RRB"
+ifsc_prefix = "SHBK"
+header_markers = ["Date", "Particulars", "Ref", "Debit", "Credit", "Balance"]
+date_formats = ["%d/%m/%Y", "%d-%m-%Y"]
+date_precision = "DATE_ONLY"

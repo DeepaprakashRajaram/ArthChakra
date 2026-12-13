@@ -1,0 +1,266 @@
+@import "tailwindcss";
+@import "@fontsource-variable/space-grotesk/index.css";
+@import "@fontsource-variable/jetbrains-mono/index.css";
+
+/* ---- Runtime tokens (switch on [data-theme]) ---- */
+/* ---- Runtime tokens: "Obsidian & Lime" (dark first) ---- */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --c-canvas: #000000;
+  --c-solid: #0c0c0c; /* opaque obsidian: sticky headers, legend, node cards */
+  --c-sunken: #060606; /* inputs, wells */
+  --c-surface: rgba(255, 255, 255, 0.03); /* glass fill */
+  --c-raised: rgba(255, 255, 255, 0.07);
+  --c-overlay: rgba(12, 12, 12, 0.88);
+  --c-line: rgba(255, 255, 255, 0.1); /* glass border */
+  --c-line-strong: #707070; /* control boundary, 3:1+ */
+  --c-text: #ebebeb;
+  --c-text-2: rgba(235, 235, 235, 0.64);
+  --c-text-3: rgba(235, 235, 235, 0.58); /* meta; the spec's 30% is reserved for disabled */
+  --c-trace: #ccff00;
+  --c-trace-fg: #0a0a0a;
+  --c-emerald: #10b981;
+  --c-risk-critical: #ff8070;
+  --c-risk-high: #ffb020;
+  --c-risk-medium: #9fb0c3;
+  --c-risk-low: #22c994;
+  --glass-blur: 16px;
+  --grid-line: rgba(255, 255, 255, 0.045);
+  --noise-opacity: 0.15;
+  --glow-a: rgba(204, 255, 0, 0.16);
+  --glow-b: rgba(16, 185, 129, 0.16);
+  --shadow-overlay: 0 24px 48px -12px rgb(0 0 0 / 0.7);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --c-canvas: #eef0e8;
+  --c-solid: #fafbf6;
+  --c-sunken: #ffffff;
+  --c-surface: rgba(255, 255, 255, 0.6);
+  --c-raised: rgba(255, 255, 255, 0.9);
+  --c-overlay: rgba(250, 251, 246, 0.94);
+  --c-line: rgba(0, 0, 0, 0.12);
+  --c-line-strong: #7a7d70;
+  --c-text: #111210;
+  --c-text-2: rgba(17, 18, 16, 0.72);
+  --c-text-3: rgba(17, 18, 16, 0.62);
+  --c-trace: #3b4d00; /* lime is unreadable on paper: deep olive carries the accent */
+  --c-trace-fg: #ffffff;
+  --c-emerald: #047857;
+  --c-risk-critical: #a11d12;
+  --c-risk-high: #764700;
+  --c-risk-medium: #46566a;
+  --c-risk-low: #03624a;
+  --grid-line: rgba(0, 0, 0, 0.05);
+  --noise-opacity: 0.08;
+  --glow-a: rgba(204, 255, 0, 0.22);
+  --glow-b: rgba(16, 185, 129, 0.18);
+  --shadow-overlay: 0 24px 48px -12px rgb(0 0 0 / 0.2);
+}
+
+/* ---- Tailwind v4: utilities resolve to the runtime vars, so theme switching needs no rebuild ---- */
+@theme inline {
+  --color-*: initial;
+  --color-canvas: var(--c-canvas);
+  --color-solid: var(--c-solid);
+  --color-overlay: var(--c-overlay);
+  --color-surface: var(--c-surface);
+  --color-raised: var(--c-raised);
+  --color-sunken: var(--c-sunken);
+  --color-line: var(--c-line);
+  --color-line-strong: var(--c-line-strong);
+  --color-text: var(--c-text);
+  --color-text-2: var(--c-text-2);
+  --color-text-3: var(--c-text-3);
+  --color-trace: var(--c-trace);
+  --color-trace-fg: var(--c-trace-fg);
+  --color-critical: var(--c-risk-critical);
+  --color-high: var(--c-risk-high);
+  --color-emerald: var(--c-emerald);
+  --color-medium: var(--c-risk-medium);
+  --color-low: var(--c-risk-low);
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --font-sans: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", monospace;
+
+  --text-kicker: 0.6875rem;
+  --text-kicker--line-height: 1rem;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 0.875rem;
+  --text-base--line-height: 1.375rem;
+  --text-lg: 1rem;
+  --text-lg--line-height: 1.5rem;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.75rem;
+  --text-display: 1.75rem;
+  --text-display--line-height: 2rem;
+
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+
+  --shadow-overlay: var(--shadow-overlay);
+}
+
+@layer base {
+  html {
+    font-size: 16px;
+  }
+  body {
+    background: var(--c-canvas);
+    color: var(--c-text);
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, .display {
+    letter-spacing: -0.06em;
+    font-weight: 600;
+  }
+  h3, h4 {
+    letter-spacing: -0.02em;
+  }
+  :focus-visible {
+    outline: 2px solid var(--c-trace);
+    outline-offset: 2px;
+  }
+  button,
+  [role="button"],
+  select,
+  summary {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  ::placeholder {
+    color: var(--c-text-3);
+  }
+}
+
+@layer components {
+  .num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums slashed-zero;
+    font-feature-settings: "zero";
+  }
+  /* Technical metadata: JetBrains Mono, uppercase, tracked out */
+  .kicker {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--c-text-3);
+  }
+  .glass {
+    background: var(--c-surface);
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    backdrop-filter: blur(var(--glass-blur));
+    border: 1px solid var(--c-line);
+  }
+  .tint-critical { background: color-mix(in oklab, var(--c-risk-critical) 14%, transparent); border-color: color-mix(in oklab, var(--c-risk-critical) 40%, transparent); color: var(--c-risk-critical); }
+  .tint-high { background: color-mix(in oklab, var(--c-risk-high) 14%, transparent); border-color: color-mix(in oklab, var(--c-risk-high) 40%, transparent); color: var(--c-risk-high); }
+  .tint-medium { background: color-mix(in oklab, var(--c-risk-medium) 14%, transparent); border-color: color-mix(in oklab, var(--c-risk-medium) 40%, transparent); color: var(--c-risk-medium); }
+  .tint-low { background: color-mix(in oklab, var(--c-risk-low) 14%, transparent); border-color: color-mix(in oklab, var(--c-risk-low) 40%, transparent); color: var(--c-risk-low); }
+  .tint-trace { background: color-mix(in oklab, var(--c-trace) 14%, transparent); border-color: color-mix(in oklab, var(--c-trace) 40%, transparent); color: var(--c-trace); }
+}
+
+/* ---- Decorative backdrop: 60px grid, grain, glow spheres. Purely visual, behind everything. ---- */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--c-canvas);
+}
+.backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+.backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: var(--noise-opacity);
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.glow-sphere {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(120px);
+  animation: float 18s ease-in-out infinite;
+}
+.glow-sphere.a { width: 560px; height: 560px; top: -180px; right: -120px; background: radial-gradient(circle, var(--glow-a), transparent 70%); }
+.glow-sphere.b { width: 480px; height: 480px; bottom: -200px; left: 18%; background: radial-gradient(circle, var(--glow-b), transparent 70%); animation-delay: -7s; }
+@keyframes float {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(-30px, 40px, 0); }
+}
+
+@keyframes sheet-in {
+  from { transform: translateX(12px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes fade-up {
+  from { transform: translateY(4px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes shimmer {
+  to { background-position: -200% 0; }
+}
+.anim-sheet { animation: sheet-in 220ms cubic-bezier(0.4, 0, 0.2, 1); }
+.anim-fade-up { animation: fade-up 180ms cubic-bezier(0.4, 0, 0.2, 1); }
+.skeleton {
+  background: linear-gradient(90deg, var(--c-line) 25%, var(--c-raised) 50%, var(--c-line) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+  border-radius: var(--radius-xs);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .react-flow__edge.animated path { animation: none !important; }
+}
+
+/* React Flow, token-driven */
+.react-flow { --xy-background-color: transparent; }
+.react-flow__controls {
+  border: 1px solid var(--c-line-strong);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  box-shadow: none;
+}
+.react-flow__controls-button {
+  background: var(--c-solid);
+  border-bottom: 1px solid var(--c-line);
+  fill: var(--c-text-2);
+  color: var(--c-text-2);
+}
+.react-flow__controls-button:hover { background: var(--c-raised); }
+.react-flow__minimap {
+  background: var(--c-solid);
+  border: 1px solid var(--c-line-strong);
+  border-radius: var(--radius-sm);
+}
+.react-flow__handle { background: var(--c-line-strong); border: 0; width: 6px; height: 6px; }
