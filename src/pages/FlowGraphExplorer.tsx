@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type KeyboardEvent } from "react";
-import { Background, Controls, MarkerType, MiniMap, Panel as FlowPanel, ReactFlow, type Edge, type OnNodesChange } from "@xyflow/react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
+import { Background, Controls, MarkerType, MiniMap, Panel as FlowPanel, ReactFlow, useNodesState, type Edge } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import dagre from "@dagrejs/dagre";
 import { Layers, RotateCcw } from "lucide-react";
@@ -83,13 +83,11 @@ export function FlowGraphExplorer({ accounts, edges = [], scores, result, focusA
   const [clusterByTier, setClusterByTier] = useState(false);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(focusAccountId ?? null);
   const [showDecoys, setShowDecoys] = useState(false);
-  const [draggedPositions, setDraggedPositions] = useState<Record<string, { x: number; y: number }>>({});
+  const [hasCustomLayout, setHasCustomLayout] = useState(false);
   const [busy, setBusy] = useState<"one" | "all" | null>(null);
   const colors = useGraphColors();
-
-  useEffect(() => {
-    setDraggedPositions({});
-  }, [clusterByTier]);
+  const [nodes, setNodes, onNodesChangeBase] = useNodesState<AccountFlowNodeType>([]);
+  const lastLayoutKeyRef = useRef<string>("");
 
   useEffect(() => {
     if (focusAccountId) setSelectedNodeId(focusAccountId);
@@ -185,7 +183,7 @@ export function FlowGraphExplorer({ accounts, edges = [], scores, result, focusA
         return {
           id,
           type: "accountNode",
-          position: draggedPositions[id] ?? topology.positions.get(id) ?? { x: 0, y: 0 },
+          position: topology.positions.get(id) ?? { x: 0, y: 0 },
           data: {
             label: id,
             bankTier: clusterByTier ? id : acct?.bank_tier ?? "UNKNOWN",
@@ -199,7 +197,7 @@ export function FlowGraphExplorer({ accounts, edges = [], scores, result, focusA
           },
         };
       }),
-    [topology, draggedPositions, acctMap, scoreMap, clusterByTier, selectedNodeId, reachable]
+    [topology, acctMap, scoreMap, clusterByTier, selectedNodeId, reachable]
   );
 
   const flowEdges = useMemo<Edge[]>(
@@ -231,21 +229,46 @@ export function FlowGraphExplorer({ accounts, edges = [], scores, result, focusA
     [topology.links, cycleEdgeIds, reachable, colors]
   );
 
+  const layoutKey = `${result?.analysis_id ?? "none"}:${clusterByTier}:${scrubPct}`;
+  useEffect(() => {
+    const layoutReset = lastLayoutKeyRef.current !== layoutKey;
+    lastLayoutKeyRef.current = layoutKey;
+    if (layoutReset) setHasCustomLayout(false);
+    setNodes((prev) => {
+      const prevMap = new Map(prev.map((n) => [n.id, n]));
+      return flowNodes.map((n) => {
+        const old = prevMap.get(n.id);
+        return {
+          ...n,
+          position: !layoutReset && old ? old.position : n.position,
+          measured: old?.measured,
+        };
+      });
+    });
+  }, [flowNodes, layoutKey, setNodes]);
+
   const handleNodeClick = useCallback((_: unknown, node: { id: string }) => {
     setSelectedNodeId((prev) => (prev === node.id ? null : node.id));
   }, []);
-  const handleNodesChange: OnNodesChange<AccountFlowNodeType> = useCallback((changes) => {
-    setDraggedPositions((prev) => {
-      let next: Record<string, { x: number; y: number }> | null = null;
+  const handleNodesChange: typeof onNodesChangeBase = useCallback(
+    (changes) => {
       for (const ch of changes) {
-        if (ch.type === "position" && ch.position) {
-          if (!next) next = { ...prev };
-          next[ch.id] = ch.position;
+        if (ch.type === "position" && ch.dragging) {
+          setHasCustomLayout(true);
+          break;
         }
       }
-      return next ?? prev;
+      onNodesChangeBase(changes);
+    },
+    [onNodesChangeBase]
+  );
+  const resetLayout = useCallback(() => {
+    setHasCustomLayout(false);
+    setNodes((prev) => {
+      const prevMap = new Map(prev.map((n) => [n.id, n]));
+      return flowNodes.map((n) => ({ ...n, measured: prevMap.get(n.id)?.measured }));
     });
-  }, []);
+  }, [flowNodes, setNodes]);
   const clearSelection = useCallback(() => setSelectedNodeId(null), []);
 
   const inspectedScore = useMemo(
@@ -384,7 +407,7 @@ export function FlowGraphExplorer({ accounts, edges = [], scores, result, focusA
                 className="h-[calc(100vh-24rem)] min-h-[360px] w-full overflow-hidden rounded-md glass"
               >
                 <ReactFlow
-                  nodes={flowNodes}
+                  nodes={nodes}
                   edges={flowEdges}
                   nodeTypes={nodeTypes}
                   onNodesChange={handleNodesChange}
@@ -444,8 +467,8 @@ export function FlowGraphExplorer({ accounts, edges = [], scores, result, focusA
                     { value: "tier", label: "By bank tier", icon: <Layers className="h-3.5 w-3.5" aria-hidden /> },
                   ]}
                 />
-                {Object.keys(draggedPositions).length > 0 && (
-                  <Button size="sm" variant="ghost" icon={<RotateCcw className="h-3 w-3" aria-hidden />} onClick={() => setDraggedPositions({})}>
+                {hasCustomLayout && (
+                  <Button size="sm" variant="ghost" icon={<RotateCcw className="h-3 w-3" aria-hidden />} onClick={resetLayout}>
                     Reset layout
                   </Button>
                 )}
