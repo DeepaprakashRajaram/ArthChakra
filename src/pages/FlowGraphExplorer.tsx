@@ -63,9 +63,26 @@ interface FlowEdgeIn {
 
 function layoutPositions(ids: string[], pairs: Array<[string, string]>): Map<string, { x: number; y: number }> {
   const g = new dagre.graphlib.Graph().setDefaultEdgeLabel(() => ({}));
-  g.setGraph({ rankdir: "LR", nodesep: 36, ranksep: 110 });
+  g.setGraph({
+    rankdir: "LR",
+    nodesep: 72,
+    ranksep: 190,
+    edgesep: 32,
+    marginx: 32,
+    marginy: 32,
+    acyclicer: "greedy",
+    ranker: "network-simplex",
+  });
   for (const id of ids) g.setNode(id, { width: NODE_W, height: NODE_H });
-  for (const [s, t] of pairs) g.setEdge(s, t);
+  const seenPairs = new Set<string>();
+  for (const [s, t] of pairs) {
+    if (s === t) continue;
+    const pk = `${s}=>${t}`;
+    if (!seenPairs.has(pk)) {
+      seenPairs.add(pk);
+      g.setEdge(s, t);
+    }
+  }
   dagre.layout(g);
   const out = new Map<string, { x: number; y: number }>();
   for (const id of ids) {
@@ -83,6 +100,7 @@ export function FlowGraphExplorer({ accounts, edges = [], scores, result, focusA
   const [clusterByTier, setClusterByTier] = useState(false);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(focusAccountId ?? null);
   const [showDecoys, setShowDecoys] = useState(false);
+  const [hideZeroFlow, setHideZeroFlow] = useState(false);
   const [hasCustomLayout, setHasCustomLayout] = useState(false);
   const [busy, setBusy] = useState<"one" | "all" | null>(null);
   const colors = useGraphColors();
@@ -121,15 +139,22 @@ export function FlowGraphExplorer({ accounts, edges = [], scores, result, focusA
   const acctMap = useMemo(() => new Map(accounts.map((a) => [a.account_id, a])), [accounts]);
   const scoreMap = useMemo(() => new Map(scores.map((s) => [s.account_id, s])), [scores]);
 
-  /** Topology only: changes with scrub/cluster/result, NOT with selection. Layout is derived from this. */
+  /** Topology only: changes with scrub/cluster/result/hideZeroFlow, NOT with selection. Aggregates parallel (s,t) edges to eliminate overlapping lines. */
   const topology = useMemo(() => {
     const key = (id: string) => (clusterByTier ? acctMap.get(id)?.bank_tier ?? "UNKNOWN" : id);
     const inflow = new Map<string, number>();
     const members = new Map<string, Set<string>>();
     const ids = new Set<string>();
-    const links = visibleEdgeFlows.map((ef) => {
+    const aggMap = new Map<
+      string,
+      { s: string; t: string; attributed_paise: number; txCount: number; isCycle: boolean }
+    >();
+    for (const ef of visibleEdgeFlows) {
       const s = key(ef.source_account_id);
       const t = key(ef.target_account_id);
+      if (s === t) continue;
+      const isCycle = cycleEdgeIds.has(ef.edge_id);
+      if (hideZeroFlow && ef.attributed_paise === 0 && !isCycle) continue;
       ids.add(s);
       ids.add(t);
       inflow.set(t, (inflow.get(t) ?? 0) + ef.attributed_paise);
@@ -140,12 +165,21 @@ export function FlowGraphExplorer({ accounts, edges = [], scores, result, focusA
           m.add(raw);
         }
       }
-      return { ef, s, t };
-    });
+      const pk = `${s}=>${t}`;
+      const cur = aggMap.get(pk);
+      if (cur) {
+        cur.attributed_paise += ef.attributed_paise;
+        cur.txCount += 1;
+        cur.isCycle = cur.isCycle || isCycle;
+      } else {
+        aggMap.set(pk, { s, t, attributed_paise: ef.attributed_paise, txCount: 1, isCycle });
+      }
+    }
+    const links = Array.from(aggMap.values());
     const idList = Array.from(ids);
     const positions = layoutPositions(idList, links.map((l) => [l.s, l.t] as [string, string]));
     return { idList, links, inflow, members, positions };
-  }, [visibleEdgeFlows, clusterByTier, acctMap]);
+  }, [visibleEdgeFlows, clusterByTier, acctMap, cycleEdgeIds, hideZeroFlow]);
 
   const reachable = useMemo(() => {
     if (!selectedNodeId) return null;
@@ -202,34 +236,43 @@ export function FlowGraphExplorer({ accounts, edges = [], scores, result, focusA
 
   const flowEdges = useMemo<Edge[]>(
     () =>
-      topology.links.map(({ ef, s, t }, idx) => {
-        const isCycle = cycleEdgeIds.has(ef.edge_id);
-        const active = ef.attributed_paise > 0;
+      topology.links.map(({ s, t, attributed_paise, txCount, isCycle }) => {
+        const active = attributed_paise > 0;
         const inReach = reachable === null || (reachable.has(s) && reachable.has(t));
         const stroke = isCycle ? colors.critical : active ? colors.trace : colors.idle;
-        const rupees = ef.attributed_paise / 100;
-        const width = isCycle ? 2.5 : active ? Math.min(4, Math.max(1.5, Math.log10(rupees + 1) * 0.7)) : 1;
+        const rupees = attributed_paise / 100;
+        const width = isCycle ? 2.5 : active ? Math.min(4, Math.max(1.75, Math.log10(rupees + 1) * 0.7)) : 1;
+        const label =
+          active && inReach
+            ? txCount > 1
+              ? `${formatPaiseInr(attributed_paise)} (${txCount} tx)`
+              : formatPaiseInr(attributed_paise)
+            : undefined;
         return {
-          id: `${ef.edge_id}-${idx}`,
+          id: `${s}=>${t}`,
           source: s,
           target: t,
+          type: "smoothstep",
+          pathOptions: { borderRadius: 12, offset: 24 },
           animated: isCycle,
-          label: active && inReach ? formatPaiseInr(ef.attributed_paise) : undefined,
+          label,
           labelStyle: { fill: colors.text2, fontSize: 11, fontFamily: "IBM Plex Mono, monospace" },
-          labelBgStyle: { fill: colors.sunken, fillOpacity: 0.9 },
+          labelBgStyle: { fill: colors.sunken, fillOpacity: 0.92 },
+          labelBgPadding: [5, 3] as [number, number],
+          labelBgBorderRadius: 4,
           style: {
             stroke,
             strokeWidth: width,
             strokeDasharray: isCycle ? "6 4" : undefined,
-            opacity: inReach ? (active || isCycle ? 1 : 0.6) : 0.2,
+            opacity: inReach ? (active || isCycle ? 1 : 0.45) : 0.16,
           },
           markerEnd: { type: MarkerType.ArrowClosed, color: stroke, width: 14, height: 14 },
         };
       }),
-    [topology.links, cycleEdgeIds, reachable, colors]
+    [topology.links, reachable, colors]
   );
 
-  const layoutKey = `${result?.analysis_id ?? "none"}:${clusterByTier}:${scrubPct}`;
+  const layoutKey = `${result?.analysis_id ?? "none"}:${clusterByTier}:${scrubPct}:${hideZeroFlow}`;
   useEffect(() => {
     const layoutReset = lastLayoutKeyRef.current !== layoutKey;
     lastLayoutKeyRef.current = layoutKey;
@@ -467,6 +510,14 @@ export function FlowGraphExplorer({ accounts, edges = [], scores, result, focusA
                     { value: "tier", label: "By bank tier", icon: <Layers className="h-3.5 w-3.5" aria-hidden /> },
                   ]}
                 />
+                <Button
+                  size="sm"
+                  variant={hideZeroFlow ? "primary" : "ghost"}
+                  onClick={() => setHideZeroFlow((v) => !v)}
+                  title="Hide background edges with zero attributed tainted flow"
+                >
+                  {hideZeroFlow ? "Active trail only" : "Hide zero-flow"}
+                </Button>
                 {hasCustomLayout && (
                   <Button size="sm" variant="ghost" icon={<RotateCcw className="h-3 w-3" aria-hidden />} onClick={resetLayout}>
                     Reset layout
