@@ -550,6 +550,77 @@ pub fn export_statutory_bundle(
         .map_err(|e| e.to_string())
 }
 
+#[derive(Debug, Clone, Serialize)]
+pub struct CaseAnalysisState {
+    pub flow_result: Option<FlowAnalysisResult>,
+    pub mule_scores: Vec<MuleScoreRecord>,
+}
+
+#[tauri::command]
+pub fn get_case_analysis(
+    state: State<'_, AppState>,
+    case_id: String,
+) -> Result<CaseAnalysisState, String> {
+    require_session(&state)?;
+    let store = lock_store(&state)?;
+
+    let flow_result = store
+        .conn()
+        .prepare(
+            "SELECT analysis_id, attribution_mode, total_tainted_paise, attributed_flows_json, detected_cycles_json, rejected_decoys_json
+             FROM flow_analyses WHERE case_id = ?1 ORDER BY executed_at_utc DESC LIMIT 1",
+        )
+        .map_err(|e| e.to_string())?
+        .query_row(params![case_id], |r| {
+            let flows_s: String = r.get(3)?;
+            let cycles_s: String = r.get(4)?;
+            let decoys_s: String = r.get(5)?;
+            Ok(FlowAnalysisResult {
+                analysis_id: r.get(0)?,
+                attribution_mode: r.get(1)?,
+                total_tainted_paise: r.get(2)?,
+                edge_flows: serde_json::from_str(&flows_s).unwrap_or_default(),
+                detected_cycles: serde_json::from_str(&cycles_s).unwrap_or_default(),
+                rejected_decoys: serde_json::from_str(&decoys_s).unwrap_or_default(),
+            })
+        })
+        .ok();
+
+    let mule_scores = store
+        .conn()
+        .prepare(
+            "SELECT score_id, account_id, model_version, eif_anomaly_score, gnn_structural_score, fused_risk_score, features_json, reason_codes_json, io_disposition
+             FROM mule_scores WHERE case_id = ?1 ORDER BY fused_risk_score DESC",
+        )
+        .map_err(|e| e.to_string())?
+        .query_map(params![case_id], |r| {
+            let feat_s: String = r.get(6)?;
+            let rc_s: String = r.get(7)?;
+            let features: crate::ml::features::MuleFeatureVector =
+                serde_json::from_str(&feat_s).map_err(|e| rusqlite::Error::ToSqlConversionFailure(Box::new(e)))?;
+            let reason_codes: Vec<String> = serde_json::from_str(&rc_s).unwrap_or_default();
+            Ok(MuleScoreRecord {
+                score_id: r.get(0)?,
+                account_id: r.get(1)?,
+                model_version: r.get(2)?,
+                eif_anomaly_score: r.get(3)?,
+                gnn_structural_score: r.get(4)?,
+                fused_risk_score: r.get(5)?,
+                features,
+                reason_codes,
+                io_disposition: r.get(8)?,
+            })
+        })
+        .map_err(|e| e.to_string())?
+        .filter_map(|r| r.ok())
+        .collect();
+
+    Ok(CaseAnalysisState {
+        flow_result,
+        mule_scores,
+    })
+}
+
 #[tauri::command]
 pub fn verify_case_audit_chain(state: State<'_, AppState>, case_id: String) -> Result<usize, String> {
     require_session(&state)?;

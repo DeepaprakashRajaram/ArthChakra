@@ -120,6 +120,9 @@ export const api = {
     outputDir: string;
   }) => invoke<ExportBundleSummary>("export_statutory_bundle", args),
 
+  getCaseAnalysis: (caseId: string) =>
+    invoke<{ flow_result: FlowAnalysisResult | null; mule_scores: MuleScoreRecord[] }>("get_case_analysis", { caseId }),
+
   verifyCaseAuditChain: (caseId: string) =>
     invoke<number>("verify_case_audit_chain", { caseId }),
 };

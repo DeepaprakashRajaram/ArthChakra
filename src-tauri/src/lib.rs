@@ -54,6 +54,7 @@ pub fn run() {
             commands::run_mule_scoring,
             commands::set_mule_disposition,
             commands::export_statutory_bundle,
+            commands::get_case_analysis,
             commands::verify_case_audit_chain,
         ])
         .run(tauri::generate_context!())

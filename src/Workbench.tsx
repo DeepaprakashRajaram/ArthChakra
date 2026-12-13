@@ -70,32 +70,40 @@ export function Workbench({ officer: session, theme, onToggleTheme, onLock, onOf
   }, []);
 
   const refreshCaseData = useCallback(async (caseId: string) => {
-    const [evs, qa, led] = await Promise.all([
+    const [evs, qa, led, analysis] = await Promise.all([
       api.listEvidenceFiles(caseId),
       api.getOcrQaQueue(caseId),
       api.getUnifiedLedger(caseId),
+      api.getCaseAnalysis(caseId).catch(() => ({ flow_result: null, mule_scores: [] as MuleScoreRecord[] })),
     ]);
-    setEvidenceFiles(evs);
-    setOcrRows(qa);
-    setLedger(led);
+    return { evs, qa, led, analysis };
   }, []);
 
   useEffect(() => {
+    setEvidenceFiles([]);
     setSummaries([]);
+    setOcrRows([]);
+    setLedger(null);
     setFlowResult(null);
     setMuleScores([]);
     setExportBundle(null);
     setAuditCount(null);
+    setFocusAccountId(null);
     setError(null);
     if (!activeCaseId) {
-      setEvidenceFiles([]);
-      setOcrRows([]);
-      setLedger(null);
       return;
     }
     let stale = false;
     setDataLoading(true);
     refreshCaseData(activeCaseId)
+      .then(({ evs, qa, led, analysis }) => {
+        if (stale) return;
+        setEvidenceFiles(evs);
+        setOcrRows(qa);
+        setLedger(led);
+        setFlowResult(analysis.flow_result);
+        setMuleScores(analysis.mule_scores);
+      })
       .catch((e) => !stale && setError(toError("Could not load this case's data.", e)))
       .finally(() => !stale && setDataLoading(false));
     return () => {
@@ -137,9 +145,14 @@ export function Workbench({ officer: session, theme, onToggleTheme, onLock, onOf
     (filePaths: string[], password?: string) =>
       guard("Some files could not be ingested.", async () => {
         if (!caseId) return;
-        const sums = await api.ingestEvidencePaths({ caseId, filePaths, password, });
+        const sums = await api.ingestEvidencePaths({ caseId, filePaths, password });
         setSummaries((prev) => [...prev, ...sums]);
-        await refreshCaseData(caseId);
+        const { evs, qa, led, analysis } = await refreshCaseData(caseId);
+        setEvidenceFiles(evs);
+        setOcrRows(qa);
+        setLedger(led);
+        setFlowResult(analysis.flow_result);
+        setMuleScores(analysis.mule_scores);
       }),
     [guard, caseId, refreshCaseData]
   );
@@ -149,7 +162,12 @@ export function Workbench({ officer: session, theme, onToggleTheme, onLock, onOf
       guard("The correction was not saved.", async () => {
         if (!caseId) return;
         await api.submitOcrCorrection({ caseId, patch });
-        await refreshCaseData(caseId);
+        const { evs, qa, led, analysis } = await refreshCaseData(caseId);
+        setEvidenceFiles(evs);
+        setOcrRows(qa);
+        setLedger(led);
+        setFlowResult(analysis.flow_result);
+        setMuleScores(analysis.mule_scores);
       }),
     [guard, caseId, refreshCaseData]
   );
@@ -337,6 +355,7 @@ export function Workbench({ officer: session, theme, onToggleTheme, onLock, onOf
           )}
           {view === "pipeline" && stage === 2 && (
             <EvidenceLocker
+              key={caseId ?? "none"}
               hasCase={!!activeCase}
               evidenceFiles={evidenceFiles}
               summaries={summaries}
@@ -345,10 +364,11 @@ export function Workbench({ officer: session, theme, onToggleTheme, onLock, onOf
               onNavigate={setStage}
             />
           )}
-          {view === "pipeline" && stage === 3 && <OcrQaQueue rows={ocrRows} loading={dataLoading} onVerify={handleVerify} />}
-          {view === "pipeline" && stage === 4 && <UnifiedLedger ledger={ledger} loading={dataLoading} onNavigate={setStage} />}
+          {view === "pipeline" && stage === 3 && <OcrQaQueue key={caseId ?? "none"} rows={ocrRows} loading={dataLoading} onVerify={handleVerify} />}
+          {view === "pipeline" && stage === 4 && <UnifiedLedger key={caseId ?? "none"} ledger={ledger} loading={dataLoading} onNavigate={setStage} />}
           {view === "pipeline" && stage === 5 && (
             <FlowGraphExplorer
+              key={caseId ?? "none"}
               accounts={ledger?.accounts ?? []}
               edges={ledger?.utr_linkages ?? []}
               scores={muleScores}
@@ -360,6 +380,7 @@ export function Workbench({ officer: session, theme, onToggleTheme, onLock, onOf
           )}
           {view === "pipeline" && stage === 6 && (
             <MuleTriageQueue
+              key={caseId ?? "none"}
               scores={muleScores}
               onInspectGraph={handleInspectGraph}
               onRunScoring={handleRunScoring}
@@ -368,6 +389,7 @@ export function Workbench({ officer: session, theme, onToggleTheme, onLock, onOf
           )}
           {view === "pipeline" && stage === 7 && (
             <StatutoryExporter
+              key={caseId ?? "none"}
               scores={muleScores}
               bundle={exportBundle}
               auditCount={auditCount}
