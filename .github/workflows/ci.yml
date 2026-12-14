@@ -46,6 +46,15 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca864246e89626a4407593eddc # v4.4.0
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Build frontend dist for tauri::generate_context!
+        run: npm ci && npm run build
+
       - name: Install Tauri Linux system dependencies
         run: |
           sudo apt-get update
