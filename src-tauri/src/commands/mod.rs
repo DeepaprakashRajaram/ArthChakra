@@ -394,7 +394,14 @@ pub fn get_unified_ledger(
     let store = lock_store(&state)?;
     let accounts = store
         .conn()
-        .prepare("SELECT account_id, case_id, account_number_norm, ifsc_code, bank_name, bank_tier, account_type, holder_name, account_open_date, role_tag FROM bank_accounts WHERE case_id = ?1")
+        .prepare(
+            "SELECT account_id, case_id, account_number_norm, ifsc_code, bank_name, bank_tier, account_type, holder_name, account_open_date, COALESCE(role_tag, 'UNCLASSIFIED')
+             FROM bank_accounts
+             WHERE case_id = ?1
+                OR account_id IN (SELECT DISTINCT account_id FROM transactions WHERE case_id = ?1)
+                OR account_id IN (SELECT DISTINCT source_account_id FROM utr_linkages WHERE case_id = ?1)
+                OR account_id IN (SELECT DISTINCT target_account_id FROM utr_linkages WHERE case_id = ?1)",
+        )
         .map_err(|e| e.to_string())?
         .query_map(params![case_id], |r| {
             Ok(BankAccountRecord {

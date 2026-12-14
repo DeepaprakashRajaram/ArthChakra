@@ -93,8 +93,22 @@ function layoutPositions(ids: string[], pairs: Array<[string, string]>): Map<str
 }
 
 export function FlowGraphExplorer({ accounts, edges = [], scores, result, focusAccountId, onRun, onDispose }: Props) {
-  const [sourceId, setSourceId] = useState(accounts[0]?.account_id ?? "");
-  const [targetId, setTargetId] = useState(accounts[accounts.length - 1]?.account_id ?? "");
+  const accountOptions = useMemo(() => {
+    const set = new Set<string>();
+    for (const a of accounts) set.add(a.account_id);
+    for (const e of edges) {
+      set.add(e.source_account_id);
+      set.add(e.target_account_id);
+    }
+    for (const ef of result?.edge_flows ?? []) {
+      set.add(ef.source_account_id);
+      set.add(ef.target_account_id);
+    }
+    return Array.from(set);
+  }, [accounts, edges, result]);
+
+  const [sourceId, setSourceId] = useState(accountOptions[0] ?? "");
+  const [targetId, setTargetId] = useState(accountOptions[accountOptions.length - 1] ?? "");
   const [mode, setMode] = useState<Mode>("CHRONO_MAX_FLOW");
   const [scrubPct, setScrubPct] = useState(100);
   const [clusterByTier, setClusterByTier] = useState(false);
@@ -112,9 +126,9 @@ export function FlowGraphExplorer({ accounts, edges = [], scores, result, focusA
   }, [focusAccountId]);
 
   useEffect(() => {
-    if (!sourceId && accounts[0]) setSourceId(accounts[0].account_id);
-    if (!targetId && accounts.length > 0) setTargetId(accounts[accounts.length - 1].account_id);
-  }, [accounts, sourceId, targetId]);
+    if ((!sourceId || !accountOptions.includes(sourceId)) && accountOptions[0]) setSourceId(accountOptions[0]);
+    if ((!targetId || !accountOptions.includes(targetId)) && accountOptions.length > 0) setTargetId(accountOptions[accountOptions.length - 1]);
+  }, [accountOptions, sourceId, targetId]);
 
   useEffect(() => {
     const onKey = (e: globalThis.KeyboardEvent) => {
@@ -345,7 +359,7 @@ export function FlowGraphExplorer({ accounts, edges = [], scores, result, focusA
         outDeg.set(e.source_account_id, (outDeg.get(e.source_account_id) ?? 0) + 1);
         inDeg.set(e.target_account_id, (inDeg.get(e.target_account_id) ?? 0) + 1);
       }
-      const ids = accounts.map((a) => a.account_id);
+      const ids = accountOptions;
       const autoSources = ids.filter((id) => (outDeg.get(id) ?? 0) > 0 && (inDeg.get(id) ?? 0) === 0);
       const autoTargets = ids.filter((id) => (inDeg.get(id) ?? 0) > 0 && (outDeg.get(id) ?? 0) === 0);
       await onRun({
@@ -382,18 +396,18 @@ export function FlowGraphExplorer({ accounts, edges = [], scores, result, focusA
       <Panel as="div" className="flex flex-wrap items-end gap-3 p-3">
         <Field label="From (victim)" className="min-w-48 flex-1">
           <Select value={sourceId} onChange={(e) => setSourceId(e.target.value)} className="num text-sm">
-            {accounts.map((a) => (
-              <option key={a.account_id} value={a.account_id}>
-                {a.account_id}
+            {accountOptions.map((id) => (
+              <option key={id} value={id}>
+                {id}
               </option>
             ))}
           </Select>
         </Field>
         <Field label="To (exit)" className="min-w-48 flex-1">
           <Select value={targetId} onChange={(e) => setTargetId(e.target.value)} className="num text-sm">
-            {accounts.map((a) => (
-              <option key={a.account_id} value={a.account_id}>
-                {a.account_id}
+            {accountOptions.map((id) => (
+              <option key={id} value={id}>
+                {id}
               </option>
             ))}
           </Select>
@@ -412,7 +426,7 @@ export function FlowGraphExplorer({ accounts, edges = [], scores, result, focusA
         </Button>
         <Button
           loading={busy === "all"}
-          disabled={busy !== null || accounts.length === 0}
+          disabled={busy !== null || accountOptions.length === 0}
           onClick={runAuto}
           title="Use every account with no inflow as a source and every account with no outflow as an exit"
         >
